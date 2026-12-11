@@ -321,6 +321,15 @@
       min-width: 0;
     }
 
+    /* Interactive Voice Clickable Indicator */
+    .speakable {
+      cursor: pointer;
+    }
+    .speaking-highlight {
+      box-shadow: 0 0 0 1.5px var(--emerald), 0 0 28px rgba(0, 255, 157, 0.25) !important;
+      border-color: var(--emerald) !important;
+    }
+
     /* Hero Section */
     .hero {
       min-height: 100svh;
@@ -442,24 +451,25 @@
       transform: translateY(-3px);
     }
 
-    /* Creative Portrait & Orbital Ring */
+    /* Creative Portrait & Intelligent Developer Character */
     .hero-visual {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
+      gap: 16px;
       perspective: 1000px;
       width: 100%;
     }
     .avatar-stage {
       position: relative;
-      width: clamp(235px, 32vw, 320px);
-      height: clamp(235px, 32vw, 320px);
+      width: clamp(240px, 32vw, 325px);
+      height: clamp(240px, 32vw, 325px);
       display: flex;
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
       transition: transform 0.15s ease-out;
+      cursor: pointer;
     }
     .orbital-ring {
       position: absolute;
@@ -523,6 +533,7 @@
       font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--cyan);
+      cursor: pointer;
     }
 
     .morph-frame {
@@ -534,6 +545,10 @@
       animation: morphShape 9s ease-in-out infinite;
       box-shadow: 0 0 50px rgba(0, 240, 255, 0.25), inset 0 0 20px rgba(0, 240, 255, 0.3);
       overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+    .avatar-stage.is-speaking .morph-frame {
+      box-shadow: 0 0 70px rgba(0, 255, 157, 0.55), 0 0 35px rgba(0, 240, 255, 0.45);
     }
     @keyframes morphShape {
       0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
@@ -557,7 +572,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center 18%;
-      display: block;
+      display: none;
       transition: transform 0.4s ease;
     }
     .avatar-stage:hover .photo-inner img {
@@ -576,47 +591,133 @@
       0%, 70% { transform: translateY(-100%); }
       100% { transform: translateY(100%); }
     }
-    .photo-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-      font-family: var(--font-mono);
-    }
-    .photo-fallback .initials {
-      font-size: clamp(2.4rem, 6vw, 3.4rem);
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--cyan), var(--emerald));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .upload-photo-btn {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(5, 10, 20, 0.9);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
+
+    /* Animated Intelligent Developer Character SVG */
+    .dev-character-wrap {
       display: flex;
+      width: 100%;
+      height: 100%;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity 0.25s, transform 0.25s;
-      z-index: 6;
-      font-size: 0.95rem;
     }
-    .morph-frame:hover .upload-photo-btn {
+    .dev-character-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .dev-char-body {
+      animation: charIdle 4.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes charIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .dev-eyes {
+      transform-origin: 200px 153px;
+      animation: eyeBlink 5s infinite;
+    }
+    @keyframes eyeBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.08); }
+    }
+    .holo-code-float {
+      animation: floatCode 3.4s ease-in-out infinite alternate;
+    }
+    @keyframes floatCode {
+      0% { transform: translateY(0px); opacity: 0.6; }
+      100% { transform: translateY(-7px); opacity: 1; }
+    }
+    .lens-hud-sweep {
+      animation: hudSweep 4.5s ease-in-out infinite;
+    }
+    @keyframes hudSweep {
+      0%, 60% { opacity: 0.15; }
+      80% { opacity: 0.7; }
+      100% { opacity: 0.15; }
+    }
+    /* Mouth talking animation */
+    #charMouthSpeak { opacity: 0; transform-origin: 200px 198px; }
+    .avatar-stage.is-speaking #charMouthIdle { opacity: 0; }
+    .avatar-stage.is-speaking #charMouthSpeak {
       opacity: 1;
-      transform: scale(1.05);
+      animation: mouthTalk 0.28s ease-in-out infinite alternate;
     }
-    @media (hover: none), (pointer: coarse) {
-      .upload-photo-btn { opacity: 0.9; }
+    @keyframes mouthTalk {
+      0% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.15); }
+      100% { transform: scaleY(0.7); }
+    }
+
+    /* Voice Prompt Pill & Equalizer Under Character */
+    .char-voice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .char-voice-pill:hover {
+      background: rgba(0, 240, 255, 0.16);
+      transform: translateY(-2px);
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--emerald);
+      transition: height 0.15s ease;
+    }
+    .is-speaking-ui .eq-bars span {
+      animation: eqPulse 0.55s ease-in-out infinite alternate;
+    }
+    .is-speaking-ui .eq-bars span:nth-child(2) { animation-delay: 0.12s; }
+    .is-speaking-ui .eq-bars span:nth-child(3) { animation-delay: 0.24s; }
+    .is-speaking-ui .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
+    .is-speaking-ui .eq-bars span:nth-child(5) { animation-delay: 0.3s; }
+    @keyframes eqPulse {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    .avatar-mode-btn {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .avatar-mode-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+    .avatar-cred-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(0.7rem, 1.8vw, 0.78rem);
+      color: var(--text-muted);
+    }
+    .avatar-cred-row span {
+      white-space: nowrap;
     }
 
     /* Interactive Spring Boot Code Window */
@@ -711,7 +812,7 @@
       padding: clamp(18px, 3vw, 26px);
       overflow: hidden;
       backdrop-filter: blur(12px);
-      transition: transform 0.3s ease, border-color 0.3s ease;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
     .spotlight-card::before {
       content: "";
@@ -821,7 +922,12 @@
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       color: var(--text-main);
+      cursor: pointer;
       transition: all 0.25s ease;
+    }
+    .skill-chip:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
     }
     .skill-chip.highlighted {
       border-color: var(--emerald);
@@ -1094,6 +1200,12 @@
       background: rgba(255,255,255,0.03);
       border: 1px solid var(--border);
       font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cert-badge:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.06);
     }
     .cert-badge span {
       display: block;
@@ -1196,45 +1308,72 @@
       font-size: 1rem;
     }
 
-    /* Built-in Screenshot Cropper Styles */
-    .crop-preview-wrap {
+    /* Floating AI Male Voice Assistant Dock */
+    .voice-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 4000;
+      width: min(360px, calc(100% - 36px));
+      background: rgba(9, 14, 28, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .voice-dock.is-speaking-ui {
+      border-color: var(--emerald);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.65), 0 0 26px rgba(0, 255, 157, 0.22);
+    }
+    .voice-dock-top {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 14px;
-      margin: 14px 0;
-    }
-    #cropCanvas {
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      border: 3px solid var(--cyan);
-      background: #050811;
-      box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
-    }
-    .crop-controls {
-      width: 100%;
-      display: grid;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .crop-controls label {
-      display: flex;
       justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .voice-title {
+      display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
     }
-    .crop-controls input[type="range"] {
-      flex: 1;
-      accent-color: var(--cyan);
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .crop-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 14px;
+    .v-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .v-btn.active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(0, 255, 157, 0.12);
+    }
+    .v-btn:hover { border-color: var(--cyan); }
+    .voice-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     /* Toast */
@@ -1271,11 +1410,30 @@
 
     footer {
       text-align: center;
-      padding: 32px 16px;
+      padding: 32px 16px 110px;
       border-top: 1px solid var(--border);
       color: var(--text-muted);
       font-family: var(--font-mono);
       font-size: clamp(0.72rem, 1.5vw, 0.8rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .download-html-btn {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .download-html-btn:hover {
+      background: var(--cyan);
+      color: #030712;
     }
 
     /* ============ RESPONSIVE BREAKPOINTS ============ */
@@ -1328,7 +1486,7 @@
     }
 
     @media (max-width: 640px) {
-      .skills-bento, .projects-grid, .cert-grid, .crop-actions { grid-template-columns: 1fr; }
+      .skills-bento, .projects-grid, .cert-grid { grid-template-columns: 1fr; }
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .arch-pipeline { grid-template-columns: 1fr; gap: 14px; }
       .arch-node:last-child { grid-column: auto; }
@@ -1342,7 +1500,13 @@
       }
       .arch-node:last-child::after { display: none; }
       .hero-actions .btn { width: 100%; }
-      .toast { left: 16px; right: 16px; max-width: none; text-align: center; }
+      .voice-dock {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+      }
+      .toast { left: 16px; right: 16px; bottom: 108px; max-width: none; text-align: center; }
     }
 
     @media (max-width: 520px) {
@@ -1363,10 +1527,10 @@
   <!-- Spring Boot / JVM Boot Preloader -->
   <div id="preloader">
     <div class="boot-box">
-      <div class="boot-line" id="b1"><span class="boot-cyan">$</span> java -jar sumit-vanarase-portfolio.jar --profile=prod</div>
-      <div class="boot-line" id="b2">[INFO] Initializing <span class="boot-cyan">Spring Boot Microservices Engine</span>...</div>
+      <div class="boot-line" id="b1"><span class="boot-cyan">$</span> java -jar sumit-vanarase-portfolio.jar --voice-ai=enabled</div>
+      <div class="boot-line" id="b2">[INFO] Initializing <span class="boot-cyan">Spring Boot &amp; AI Character Engine</span>...</div>
       <div class="boot-line" id="b3">[INFO] Connecting <span class="boot-cyan">Kafka, Redis, Oracle &amp; AWS EC2/Lambda</span>...</div>
-      <div class="boot-line" id="b4">[<span class="boot-ok">OK</span>] High-Availability APIs Ready (100,000+ Daily Txns)</div>
+      <div class="boot-line" id="b4">[<span class="boot-ok">OK</span>] Interactive Male Voice Guide Ready — Click Anything!</div>
       <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
     </div>
   </div>
@@ -1397,12 +1561,12 @@
     <div class="container">
       <div class="hero-grid">
         <div>
-          <div class="status-pill">
+          <div class="status-pill speakable" data-speech="Sumit Vanarase is based in Pune, India, with over 5 years of enterprise experience building banking and FinTech software systems.">
             <span class="pulse-dot"></span>
             <span>PUNE, INDIA • 5+ YRS EXP • FINTECH &amp; BANKING</span>
           </div>
 
-          <h1 class="hero-title">
+          <h1 class="hero-title speakable" data-speech="Hi, I am Sumit Vanarase, a Senior Java Full Stack Developer and Cloud Microservices Architect.">
             Hi, I'm <span class="gradient-text">Sumit Vanarase</span>
           </h1>
 
@@ -1412,7 +1576,7 @@
             <span class="typing-cursor"></span>
           </div>
 
-          <p class="hero-desc">
+          <p class="hero-desc speakable" data-speech="Sumit specializes in Java, Spring Boot, Microservices, Apache Kafka, Redis caching, AWS Cloud, and Angular. He has delivered 30 percent application performance gains, reduced SQL latency by 40 percent, and engineered APIs handling over 100 thousand daily transactions.">
             Senior Java Full Stack Developer engineering high-availability distributed systems with
             <strong>Java, Spring Boot, Microservices, Kafka, Redis, AWS, and Angular</strong>.
             Proven record delivering <strong>30% performance gains</strong>, <strong>40% lower SQL latency</strong>,
@@ -1420,8 +1584,8 @@
           </p>
 
           <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">Explore Systems &amp; Projects ⚡</a>
-            <a href="#terminal" class="btn btn-glass">Launch Interactive CLI &gt;_</a>
+            <a href="#projects" class="btn btn-primary" data-speech="Scrolling to Sumit's production engineering projects across banking, FinTech, retail, and healthcare.">Explore Systems &amp; Projects ⚡</a>
+            <button type="button" class="btn btn-glass" id="downloadTopBtn">⬇ Download index.html</button>
           </div>
 
           <!-- Live Interactive Java Spring Boot Code Card -->
@@ -1433,7 +1597,7 @@
               </div>
               <button class="run-api-btn" id="runApiBtn">▶ Execute Endpoint</button>
             </div>
-            <div class="code-body">
+            <div class="code-body speakable" data-speech="This Spring Boot REST Controller exposes Sumit's architecture metrics endpoint, cached with Redis and secured using O-Auth 2 and J-W-T.">
 <pre><span class="ann">@RestController</span>
 <span class="ann">@RequestMapping</span>(<span class="str">"/api/v1/architect"</span>)
 <span class="kw">public class</span> <span class="cls">SumitProfileController</span> {
@@ -1451,65 +1615,233 @@
           </div>
         </div>
 
-        <!-- Creative Photo & Holographic Orbit -->
+        <!-- Creative Intelligent AI Developer Character & Portrait -->
         <div class="hero-visual">
-          <div class="avatar-stage" id="avatarStage">
+          <div class="avatar-stage" id="avatarStage" title="Click character to hear Sumit's AI introduction">
             <div class="orbital-ring"></div>
             <div class="orbital-ring-2"></div>
 
-            <div class="orbit-badge ob-1">☕ Java &amp; Spring Boot</div>
-            <div class="orbit-badge ob-2">☁️ AWS Cloud</div>
-            <div class="orbit-badge ob-3">⚡ Kafka &amp; Redis</div>
-            <div class="orbit-badge ob-4">🐳 Docker &amp; CI/CD</div>
-            <div class="orbit-badge ob-5">🛡️ OAuth2 / JWT</div>
+            <div class="orbit-badge ob-1 speakable" data-speech="Core backend expertise in Java and Spring Boot enterprise microservices.">☕ Java &amp; Spring Boot</div>
+            <div class="orbit-badge ob-2 speakable" data-speech="Cloud infrastructure built on AWS EC2, AWS Lambda, S3, and RDS.">☁️ AWS Cloud</div>
+            <div class="orbit-badge ob-3 speakable" data-speech="High-throughput messaging with Apache Kafka and sub-millisecond caching with Redis.">⚡ Kafka &amp; Redis</div>
+            <div class="orbit-badge ob-4 speakable" data-speech="Containerized deployments using Docker and automated Jenkins CI/CD pipelines.">🐳 Docker &amp; CI/CD</div>
+            <div class="orbit-badge ob-5 speakable" data-speech="API security hardened with Spring Security, O-Auth 2, and J-W-T tokens.">🛡️ OAuth2 / JWT</div>
 
             <div class="morph-frame">
               <div class="photo-inner">
-                <!-- Place cropped portrait as profile.jpg OR click the camera icon to auto-crop your phone screenshot -->
+                <!-- Optional real photo if profile.jpg is uploaded beside index.html -->
                 <img
                   id="profileImg"
                   src="profile.jpg"
                   alt="Sumit Vanarase - Senior Java Full Stack Developer"
-                  onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='flex';"
                 />
-                <div class="photo-fallback" id="photoFallback">
-                  <div class="initials">SV</div>
-                  <small style="color:var(--text-muted);font-size:0.68rem;">Tap 📷 to auto-crop<br>your screenshot</small>
+
+                <!-- Ultra-Detailed Intelligent AI Developer Character Modeled After Sumit -->
+                <div class="dev-character-wrap" id="devCharWrap">
+                  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Intelligent Animated Developer Character of Sumit Vanarase">
+                    <defs>
+                      <radialGradient id="bgCyberRoom" cx="50%" cy="42%" r="65%">
+                        <stop offset="0%" stop-color="#17324d" />
+                        <stop offset="55%" stop-color="#0d1b2e" />
+                        <stop offset="100%" stop-color="#050914" />
+                      </radialGradient>
+                      <linearGradient id="skinMain" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#e3ad87" />
+                        <stop offset="65%" stop-color="#d29872" />
+                        <stop offset="100%" stop-color="#ba7e59" />
+                      </linearGradient>
+                      <linearGradient id="blazerMain" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#223a5e" />
+                        <stop offset="55%" stop-color="#152642" />
+                        <stop offset="100%" stop-color="#0c172a" />
+                      </linearGradient>
+                      <linearGradient id="sleeveShade" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#29446e" />
+                        <stop offset="100%" stop-color="#122138" />
+                      </linearGradient>
+                      <linearGradient id="rimCyan" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.7" />
+                        <stop offset="100%" stop-color="#00ff9d" stop-opacity="0.45" />
+                      </linearGradient>
+                      <linearGradient id="glassReflect" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.32" />
+                        <stop offset="45%" stop-color="#ffffff" stop-opacity="0.16" />
+                        <stop offset="100%" stop-color="#00ff9d" stop-opacity="0.1" />
+                      </linearGradient>
+                      <filter id="glowBlur" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="11" />
+                      </filter>
+                    </defs>
+
+                    <!-- Intelligent Tech Lab Background & Circuitry -->
+                    <rect width="400" height="400" fill="url(#bgCyberRoom)" />
+                    <circle cx="88" cy="108" r="52" fill="#00f0ff" opacity="0.13" filter="url(#glowBlur)" />
+                    <circle cx="318" cy="116" r="64" fill="#8b5cf6" opacity="0.14" filter="url(#glowBlur)" />
+                    <circle cx="290" cy="245" r="46" fill="#00ff9d" opacity="0.11" filter="url(#glowBlur)" />
+
+                    <!-- Subtle Neural Circuit Lines Behind Character -->
+                    <g stroke="#00f0ff" stroke-width="1" opacity="0.2" fill="none">
+                      <circle cx="200" cy="175" r="132" stroke-dasharray="6 8" />
+                      <path d="M28 155 L74 155 L92 136" />
+                      <path d="M372 162 L326 162 L306 142" />
+                      <circle cx="92" cy="136" r="3" fill="#00f0ff" />
+                      <circle cx="306" cy="142" r="3" fill="#00ff9d" />
+                    </g>
+
+                    <!-- Floating Code & Cloud Micro-HUD -->
+                    <g class="holo-code-float" font-family="JetBrains Mono, monospace" font-weight="700">
+                      <rect x="34" y="72" width="54" height="24" rx="6" fill="rgba(0,240,255,0.12)" stroke="rgba(0,240,255,0.45)" />
+                      <text x="61" y="88" text-anchor="middle" font-size="12" fill="#00f0ff">&lt;/&gt;</text>
+
+                      <rect x="308" y="76" width="58" height="24" rx="6" fill="rgba(0,255,157,0.12)" stroke="rgba(0,255,157,0.45)" />
+                      <text x="337" y="92" text-anchor="middle" font-size="11" fill="#00ff9d">JAVA</text>
+
+                      <text x="48" y="220" font-size="12" fill="#c4b5fd" opacity="0.75">{ API }</text>
+                      <text x="314" y="218" font-size="12" fill="#00f0ff" opacity="0.75">AWS</text>
+                    </g>
+
+                    <!-- Animated Character Body -->
+                    <g class="dev-char-body">
+                      <!-- Back Hair Depth -->
+                      <path d="M137 150 C130 92, 166 58, 204 60 C246 62, 270 96, 263 152 Z" fill="#10141f" />
+
+                      <!-- Navy Suit Blazer + Cyan Rim Edge -->
+                      <path d="M70 412 C76 300, 114 264, 162 248 L200 318 L238 248 C286 264, 324 300, 330 412 Z" fill="url(#blazerMain)" stroke="url(#rimCyan)" stroke-width="1.4" />
+
+                      <!-- Crisp White Shirt & Sharp Collar -->
+                      <path d="M165 246 L200 326 L235 246 L218 238 L200 262 L182 238 Z" fill="#f8fafc" />
+                      <path d="M174 242 L195 276 L184 281 L161 248 Z" fill="#e2e8f0" />
+                      <path d="M226 242 L205 276 L216 281 L239 248 Z" fill="#e2e8f0" />
+                      <circle cx="200" cy="292" r="2.2" fill="#94a3b8" />
+
+                      <!-- Tailored Lapels + Smart Cyan Lapel Pin -->
+                      <path d="M162 248 L198 332 L175 338 L140 274 L155 264 L147 254 Z" fill="#15253f" stroke="#2f4a75" stroke-width="1.2" />
+                      <path d="M238 248 L202 332 L225 338 L260 274 L245 264 L253 254 Z" fill="#15253f" stroke="#2f4a75" stroke-width="1.2" />
+                      <circle cx="158" cy="285" r="4" fill="#00f0ff" opacity="0.9" />
+                      <circle cx="158" cy="285" r="7" fill="#00f0ff" opacity="0.22" />
+
+                      <!-- Neck & Chin Shading -->
+                      <path d="M179 210 L179 248 Q200 266 221 248 L221 210 Z" fill="#c38761" />
+                      <path d="M179 215 Q200 236 221 215 L221 226 Q200 246 179 226 Z" fill="#9f6441" opacity="0.55" />
+
+                      <!-- Ears -->
+                      <ellipse cx="143" cy="164" rx="9" ry="15" fill="#c78b65" />
+                      <ellipse cx="257" cy="164" rx="9" ry="15" fill="#c78b65" />
+
+                      <!-- Face Contour -->
+                      <path d="M145 144 C145 94, 255 94, 255 144 C255 201, 228 225, 200 225 C172 225, 145 201, 145 144 Z" fill="url(#skinMain)" />
+                      <!-- Subtle Cheek/Jaw Highlights -->
+                      <path d="M156 175 Q162 208 200 218 Q238 208 244 175" fill="none" stroke="#eec09e" stroke-width="1.5" opacity="0.35" />
+
+                      <!-- Textured Voluminous Wavy Hair (Sumit's Exact Style) -->
+                      <path d="M141 150 C134 122, 143 92, 163 78 C170 67, 188 63, 200 68 C215 62, 234 68, 242 81 C260 93, 265 122, 259 150 C255 126, 245 110, 228 106 C214 112, 198 104, 185 110 C167 108, 149 122, 141 150 Z" fill="#151924" />
+                      <path d="M167 76 Q182 57 199 70 Q214 54 230 72 Q245 71 250 90 Q226 85 202 89 Q177 85 167 76 Z" fill="#232a3b" />
+                      <path d="M156 84 C172 68, 226 66, 244 84" fill="none" stroke="#00f0ff" stroke-width="1.1" opacity="0.4" />
+
+                      <!-- Expressive Eyebrows -->
+                      <path d="M161 135 Q175 129 189 135" fill="none" stroke="#161a26" stroke-width="4" stroke-linecap="round" />
+                      <path d="M211 135 Q225 129 239 135" fill="none" stroke="#161a26" stroke-width="4" stroke-linecap="round" />
+
+                      <!-- Intelligent Eyes (Animated Blink) -->
+                      <g class="dev-eyes">
+                        <ellipse cx="176" cy="153" rx="9" ry="6.5" fill="#ffffff" />
+                        <circle cx="176" cy="153" r="4.6" fill="#181210" />
+                        <circle cx="178" cy="151.2" r="1.6" fill="#ffffff" />
+
+                        <ellipse cx="224" cy="153" rx="9" ry="6.5" fill="#ffffff" />
+                        <circle cx="224" cy="153" r="4.6" fill="#181210" />
+                        <circle cx="226" cy="151.2" r="1.6" fill="#ffffff" />
+                      </g>
+
+                      <!-- Nose -->
+                      <path d="M200 149 L196 173 Q200 178 206 174" fill="none" stroke="#ae734e" stroke-width="2.6" stroke-linecap="round" />
+
+                      <!-- Mustache -->
+                      <path d="M180 187 Q200 180 220 187 Q204 190 200 188 Q196 190 180 187 Z" fill="#1c212e" />
+
+                      <!-- Idle Confident Smile -->
+                      <g id="charMouthIdle">
+                        <path d="M182 195 Q200 207 218 195" fill="none" stroke="#7c4734" stroke-width="3" stroke-linecap="round" />
+                        <path d="M187 196 Q200 203 213 196 Q200 199 187 196 Z" fill="#ffffff" opacity="0.92" />
+                      </g>
+
+                      <!-- Speaking Mouth Animation -->
+                      <g id="charMouthSpeak">
+                        <ellipse cx="200" cy="199" rx="11" ry="6.5" fill="#5e2a23" />
+                        <path d="M191 196 Q200 198 209 196" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                        <ellipse cx="200" cy="203" rx="6" ry="2.4" fill="#d97b72" />
+                      </g>
+
+                      <!-- Smart Rectangular Glasses with Cyan HUD Sheen -->
+                      <g>
+                        <rect x="154" y="140" width="39" height="26" rx="6" fill="url(#glassReflect)" stroke="#0f172a" stroke-width="3.4" />
+                        <rect x="207" y="140" width="39" height="26" rx="6" fill="url(#glassReflect)" stroke="#0f172a" stroke-width="3.4" />
+                        <path d="M193 150 Q200 147 207 150" fill="none" stroke="#0f172a" stroke-width="3.2" />
+                        <line x1="144" y1="149" x2="154" y2="149" stroke="#0f172a" stroke-width="2.6" />
+                        <line x1="246" y1="149" x2="256" y2="149" stroke="#0f172a" stroke-width="2.6" />
+                        <!-- Smart Lens Glint -->
+                        <line class="lens-hud-sweep" x1="160" y1="145" x2="170" y2="161" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" />
+                        <line class="lens-hud-sweep" x1="213" y1="145" x2="223" y2="161" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" />
+                      </g>
+
+                      <!-- Confident Crossed Arms Pose + 4 Sleeve Buttons -->
+                      <g>
+                        <path d="M96 318 C98 356, 128 378, 198 374 L256 364 C272 360, 278 336, 260 326 L168 336 L132 306 Z" fill="url(#sleeveShade)" stroke="#0c1524" stroke-width="1.5" />
+                        <path d="M304 314 C304 356, 272 372, 206 368 L142 362 C122 360, 122 332, 144 328 L234 334 L270 300 Z" fill="#1e3456" stroke="#0c1524" stroke-width="1.5" />
+                        <path d="M132 344 C122 342, 118 358, 134 362 L152 362 L150 344 Z" fill="#c88d67" />
+                        <path d="M254 332 C266 330, 270 346, 254 352 L238 350 L240 332 Z" fill="#d39a74" />
+                        <!-- Crisp White Cuff Peek & 4 Blazer Sleeve Buttons -->
+                        <path d="M174 366 L198 368 L196 374 L172 372 Z" fill="#f8fafc" opacity="0.92" />
+                        <circle cx="174" cy="356" r="2.3" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6" />
+                        <circle cx="182" cy="356.5" r="2.3" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6" />
+                        <circle cx="190" cy="357" r="2.3" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6" />
+                        <circle cx="198" cy="357.5" r="2.3" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6" />
+                      </g>
+                    </g>
+                  </svg>
                 </div>
               </div>
-              <button type="button" class="upload-photo-btn" id="openCropModalBtn" title="Load &amp; Auto-Crop Profile Screenshot">📷</button>
             </div>
           </div>
 
+          <!-- Voice Guide Prompt Pill -->
+          <button type="button" class="char-voice-pill" id="charSpeakBtn">
+            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <span id="charSpeakLabel">🎙️ Tap Character or Any Card to Listen</span>
+          </button>
+
+          <button type="button" class="avatar-mode-btn" id="avatarModeBtn">Switch to Real Photo</button>
+
           <div class="mobile-orbit-pills">
-            <span>☕ Java &amp; Spring Boot</span>
-            <span>☁️ AWS Cloud</span>
-            <span>⚡ Kafka &amp; Redis</span>
-            <span>🐳 Docker &amp; CI/CD</span>
-            <span>🛡️ OAuth2 / JWT</span>
+            <span class="speakable" data-speech="Core backend expertise in Java and Spring Boot enterprise microservices.">☕ Java &amp; Spring Boot</span>
+            <span class="speakable" data-speech="Cloud infrastructure built on AWS EC2, AWS Lambda, S3, and RDS.">☁️ AWS Cloud</span>
+            <span class="speakable" data-speech="High-throughput messaging with Apache Kafka and sub-millisecond caching with Redis.">⚡ Kafka &amp; Redis</span>
+            <span class="speakable" data-speech="Containerized deployments using Docker and automated Jenkins CI/CD pipelines.">🐳 Docker &amp; CI/CD</span>
+            <span class="speakable" data-speech="API security hardened with Spring Security, O-Auth 2, and J-W-T tokens.">🛡️ OAuth2 / JWT</span>
           </div>
 
-          <div style="text-align:center;font-family:var(--font-mono);font-size:clamp(0.7rem, 1.8vw, 0.78rem);color:var(--text-muted);">
-            <span style="color:var(--cyan);">●</span> B.E. Distinction (7.97 CGPA) &nbsp;|&nbsp; <span style="color:var(--emerald);">●</span> HackerRank Pro Certified
+          <div class="avatar-cred-row">
+            <span class="speakable" data-speech="Sumit earned his Bachelor of Engineering with First Class with Distinction and a 7.97 CGPA."><b style="color:var(--cyan);">●</b> B.E. Distinction (7.97 CGPA)</span>
+            <span class="speakable" data-speech="Sumit completed the HackerRank Coding Challenge at the Pro Level."><b style="color:var(--emerald);">●</b> HackerRank Pro Certified</span>
           </div>
         </div>
       </div>
 
       <!-- Impact Metrics Bento -->
       <div class="metrics-grid reveal">
-        <div class="spotlight-card">
+        <div class="spotlight-card speakable" data-speech="Sumit brings over 5 years of hands-on enterprise full-stack development experience across banking and FinTech platforms.">
           <div class="metric-val" data-count="5" data-suffix="+">0</div>
           <div class="metric-label">Years Enterprise Full-Stack Experience</div>
         </div>
-        <div class="spotlight-card">
+        <div class="spotlight-card speakable" data-speech="By architecting scalable Spring Boot microservices and optimizing APIs, Sumit delivered a 30 percent improvement in overall application performance.">
           <div class="metric-val" data-count="30" data-suffix="%">0</div>
           <div class="metric-label">Application Performance Improvement</div>
         </div>
-        <div class="spotlight-card">
+        <div class="spotlight-card speakable" data-speech="Through SQL query tuning, strategic indexing, and Redis caching across MySQL and PostgreSQL, Sumit reduced query latency by up to 40 percent.">
           <div class="metric-val" data-count="40" data-suffix="%">0</div>
           <div class="metric-label">SQL Query Latency Reduction</div>
         </div>
-        <div class="spotlight-card">
+        <div class="spotlight-card speakable" data-speech="Sumit maintains high-availability backend services supporting more than 100 thousand daily production transactions.">
           <div class="metric-val" data-count="100" data-suffix="K+">0</div>
           <div class="metric-label">Daily High-Availability Transactions</div>
         </div>
@@ -1523,31 +1855,31 @@
       <div class="section-header reveal">
         <div class="section-tag">01 // Distributed Stack</div>
         <h2 class="section-title">Interactive <span class="gradient-text">System Architecture</span></h2>
-        <p style="color:var(--text-muted);margin-top:8px;font-size:clamp(0.88rem, 1.6vw, 1rem);">Tap any tier in the production request flow to highlight the core technologies I architect with.</p>
+        <p style="color:var(--text-muted);margin-top:8px;font-size:clamp(0.88rem, 1.6vw, 1rem);">Tap any tier or technology chip—the AI character will highlight the layer and explain how Sumit uses it.</p>
       </div>
 
       <div class="arch-pipeline reveal" id="archPipeline">
-        <div class="arch-node active" data-tier="frontend">
+        <div class="arch-node active" data-tier="frontend" data-speech="In the Client Layer, Sumit builds responsive enterprise user interfaces using Angular and Ext JS connected directly to transaction-critical APIs.">
           <span class="arch-icon">🖥️</span>
           <div class="arch-title">Client Layer</div>
           <div class="arch-sub">Angular / Ext JS</div>
         </div>
-        <div class="arch-node" data-tier="security">
+        <div class="arch-node" data-tier="security" data-speech="In the Security Layer, Sumit protects service endpoints with Spring Security, O-Auth 2, and hardened J-W-T token authentication.">
           <span class="arch-icon">🛡️</span>
           <div class="arch-title">API Security</div>
           <div class="arch-sub">OAuth2 / JWT</div>
         </div>
-        <div class="arch-node" data-tier="backend">
+        <div class="arch-node" data-tier="backend" data-speech="In the Microservices Layer, Sumit engineers core Java and Spring Boot services with Hibernate JPA, verified by J-Unit, Mockito, and SonarQube.">
           <span class="arch-icon">⚙️</span>
           <div class="arch-title">Microservices</div>
           <div class="arch-sub">Java / Spring Boot</div>
         </div>
-        <div class="arch-node" data-tier="data">
+        <div class="arch-node" data-tier="data" data-speech="In the Data and Streaming Layer, Sumit combines Oracle, PostgreSQL, and MySQL with Redis caching and Apache Kafka for real-time event processing.">
           <span class="arch-icon">⚡</span>
           <div class="arch-title">Data &amp; Streams</div>
           <div class="arch-sub">Kafka / Redis / SQL</div>
         </div>
-        <div class="arch-node" data-tier="cloud">
+        <div class="arch-node" data-tier="cloud" data-speech="In Cloud and CI/CD, Sumit deploys scalable services on AWS EC2, AWS Lambda, S3, and RDS using Docker containers and Jenkins pipelines.">
           <span class="arch-icon">☁️</span>
           <div class="arch-title">Cloud &amp; CI/CD</div>
           <div class="arch-sub">AWS / Docker / Jenkins</div>
@@ -1558,40 +1890,40 @@
         <div class="spotlight-card">
           <h3 class="skill-cat-title">☕ Backend &amp; Architecture</h3>
           <div class="chip-cloud">
-            <span class="skill-chip" data-tier="backend">Java</span>
-            <span class="skill-chip" data-tier="backend">Spring Boot</span>
-            <span class="skill-chip" data-tier="backend">Microservices</span>
-            <span class="skill-chip" data-tier="backend">RESTful APIs</span>
-            <span class="skill-chip" data-tier="backend">Hibernate / JPA</span>
-            <span class="skill-chip" data-tier="backend">JUnit &amp; Mockito</span>
-            <span class="skill-chip" data-tier="backend">SonarQube</span>
-            <span class="skill-chip" data-tier="backend">OpenCV</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Java is Sumit's primary language, certified at the Advanced Level, with over 5 years building enterprise banking and FinTech backends.">Java</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Spring Boot is Sumit's core framework for building high-throughput, cloud-ready REST APIs and microservices.">Spring Boot</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit modernizes legacy monoliths into horizontally scalable microservices handling over 100 thousand daily transactions.">Microservices</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit designs resilient RESTful APIs for IPO banking workflows, real-time inventory sync, and automated KYC onboarding.">RESTful APIs</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit uses Hibernate and JPA with careful query tuning to eliminate N plus 1 bottlenecks.">Hibernate / JPA</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit enforces automated test coverage and reliability using J-Unit and Mockito.">JUnit &amp; Mockito</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit maintains strict code quality and static analysis standards using SonarQube.">SonarQube</span>
+            <span class="skill-chip" data-tier="backend" data-speech="Sumit integrated OpenCV computer vision into Buy-Now-Pay-Later APIs for automated identity verification.">OpenCV</span>
           </div>
         </div>
 
         <div class="spotlight-card">
           <h3 class="skill-cat-title">🗄️ Databases &amp; Messaging</h3>
           <div class="chip-cloud">
-            <span class="skill-chip" data-tier="data">Oracle</span>
-            <span class="skill-chip" data-tier="data">PostgreSQL</span>
-            <span class="skill-chip" data-tier="data">MySQL</span>
-            <span class="skill-chip" data-tier="data">Redis Caching</span>
-            <span class="skill-chip" data-tier="data">Apache Kafka</span>
-            <span class="skill-chip" data-tier="data">Query Tuning &amp; Indexing</span>
+            <span class="skill-chip" data-tier="data" data-speech="Sumit builds transaction-critical Oracle database workflows for enterprise ASBA banking systems.">Oracle</span>
+            <span class="skill-chip" data-tier="data" data-speech="Sumit accelerates PostgreSQL workloads using strategic indexing and query optimization.">PostgreSQL</span>
+            <span class="skill-chip" data-tier="data" data-speech="Sumit tunes MySQL schemas and queries to cut latency by up to 40 percent.">MySQL</span>
+            <span class="skill-chip" data-tier="data" data-speech="Sumit implements Redis caching layers for instant reads across pricing, retail inventory, and healthcare services.">Redis Caching</span>
+            <span class="skill-chip" data-tier="data" data-speech="Sumit uses Apache Kafka to streamline distributed asynchronous event processing at scale.">Apache Kafka</span>
+            <span class="skill-chip" data-tier="data" data-speech="Query tuning and strategic indexing are key strengths that drove up to 40 percent latency reductions.">Query Tuning &amp; Indexing</span>
           </div>
         </div>
 
         <div class="spotlight-card">
           <h3 class="skill-cat-title">☁️ Cloud, Security &amp; UI</h3>
           <div class="chip-cloud">
-            <span class="skill-chip" data-tier="cloud">AWS EC2 / Lambda</span>
-            <span class="skill-chip" data-tier="cloud">AWS S3 / RDS</span>
-            <span class="skill-chip" data-tier="cloud">Docker</span>
-            <span class="skill-chip" data-tier="cloud">Jenkins CI/CD</span>
-            <span class="skill-chip" data-tier="security">Spring Security</span>
-            <span class="skill-chip" data-tier="security">OAuth2 / JWT</span>
-            <span class="skill-chip" data-tier="frontend">Angular</span>
-            <span class="skill-chip" data-tier="frontend">Ext JS</span>
+            <span class="skill-chip" data-tier="cloud" data-speech="Sumit deploys cloud-native services on AWS EC2 and serverless event workflows on AWS Lambda.">AWS EC2 / Lambda</span>
+            <span class="skill-chip" data-tier="cloud" data-speech="Sumit manages cloud storage and relational cloud databases with AWS S3 and RDS.">AWS S3 / RDS</span>
+            <span class="skill-chip" data-tier="cloud" data-speech="Sumit containerizes microservices with Docker to ensure consistent, scalable deployments.">Docker</span>
+            <span class="skill-chip" data-tier="cloud" data-speech="Sumit automates build and release pipelines across environments using Jenkins CI/CD.">Jenkins CI/CD</span>
+            <span class="skill-chip" data-tier="security" data-speech="Sumit secures enterprise microservices with Spring Security.">Spring Security</span>
+            <span class="skill-chip" data-tier="security" data-speech="Sumit implements O-Auth 2 and J-W-T authentication to protect sensitive banking and clinical endpoints.">OAuth2 / JWT</span>
+            <span class="skill-chip" data-tier="frontend" data-speech="Sumit builds responsive, data-rich frontend portals using Angular.">Angular</span>
+            <span class="skill-chip" data-tier="frontend" data-speech="Sumit develops complex enterprise banking UI modules using Ext JS.">Ext JS</span>
           </div>
         </div>
       </div>
@@ -1611,7 +1943,7 @@
 
         <div class="timeline-item reveal">
           <div class="timeline-dot"></div>
-          <div class="spotlight-card">
+          <div class="spotlight-card speakable" data-speech="Since June 2025, Sumit has been working as a Java Full Stack Developer at Winsoft Technologies in Pune. He engineers Java backend services, Angular and Ext JS modules, and Oracle workflows for the ASBA enterprise banking IPO platform, along with AWS and Jenkins CI/CD automation.">
             <div class="exp-header">
               <div>
                 <div class="exp-role">Java Full Stack Developer</div>
@@ -1630,7 +1962,7 @@
 
         <div class="timeline-item reveal">
           <div class="timeline-dot"></div>
-          <div class="spotlight-card">
+          <div class="spotlight-card speakable" data-speech="From December 2021 to June 2025, Sumit worked at Mango Soft Technologies in Pune. He architected Spring Boot microservices for a 30 percent performance gain, cut SQL latency by 40 percent using Redis and indexing, deployed on AWS EC2 and Lambda, streamed events via Kafka and Docker, and supported 100 thousand daily transactions.">
             <div class="exp-header">
               <div>
                 <div class="exp-role">Java Full Stack Developer</div>
@@ -1668,7 +2000,7 @@
       </div>
 
       <div class="projects-grid" id="projectsGrid">
-        <div class="spotlight-card project-card reveal" data-category="fintech enterprise">
+        <div class="spotlight-card project-card reveal speakable" data-category="fintech enterprise" data-speech="ASBA IPO Application System: Sumit delivered full-stack IPO processing modules and high-integrity Oracle transactional workflows using Java, Spring Boot, Angular, Ext JS, AWS, and Jenkins.">
           <div>
             <span class="project-badge">Banking / IPO Workflows</span>
             <h3 class="project-title">ASBA IPO Application System</h3>
@@ -1678,11 +2010,11 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Java</span><span class="tech-mini">Spring Boot</span><span class="tech-mini">Oracle</span><span class="tech-mini">Angular</span><span class="tech-mini">AWS</span><span class="tech-mini">Jenkins</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('asba')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('asba')">Inspect Architecture →</button>
           </div>
         </div>
 
-        <div class="spotlight-card project-card reveal" data-category="microservices fintech">
+        <div class="spotlight-card project-card reveal speakable" data-category="microservices fintech" data-speech="Global Pricing Management System: Sumit modernized monolith services into resilient Spring Boot microservices with Apache Kafka, Docker, and SQL caching, handling over 100 thousand daily transactions.">
           <div>
             <span class="project-badge">100,000+ Daily Txns</span>
             <h3 class="project-title">Global Pricing Management System</h3>
@@ -1692,11 +2024,11 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Spring Boot</span><span class="tech-mini">Microservices</span><span class="tech-mini">Kafka</span><span class="tech-mini">Docker</span><span class="tech-mini">SQL</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('pricing')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('pricing')">Inspect Architecture →</button>
           </div>
         </div>
 
-        <div class="spotlight-card project-card reveal" data-category="microservices enterprise">
+        <div class="spotlight-card project-card reveal speakable" data-category="microservices enterprise" data-speech="Retail Partner Portal for Inventory Automation: Sumit implemented real-time inventory synchronization APIs and Angular portal views backed by PostgreSQL and Redis caching.">
           <div>
             <span class="project-badge">Real-Time Sync</span>
             <h3 class="project-title">Retail Partner Portal – Inventory Automation</h3>
@@ -1706,11 +2038,11 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Java</span><span class="tech-mini">Angular</span><span class="tech-mini">PostgreSQL</span><span class="tech-mini">Redis</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('retail')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('retail')">Inspect Architecture →</button>
           </div>
         </div>
 
-        <div class="spotlight-card project-card reveal" data-category="microservices enterprise">
+        <div class="spotlight-card project-card reveal speakable" data-category="microservices enterprise" data-speech="Healthcare Patient Management System: Sumit built clinical workflow microservices with hardened J-W-T authentication, tuned Hibernate data access, Angular, and Redis.">
           <div>
             <span class="project-badge">Hardened Security</span>
             <h3 class="project-title">Healthcare Patient Management System</h3>
@@ -1720,11 +2052,11 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Spring Boot</span><span class="tech-mini">Angular</span><span class="tech-mini">JWT</span><span class="tech-mini">Hibernate</span><span class="tech-mini">Redis</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('health')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('health')">Inspect Architecture →</button>
           </div>
         </div>
 
-        <div class="spotlight-card project-card reveal" data-category="fintech">
+        <div class="spotlight-card project-card reveal speakable" data-category="fintech" data-speech="FinTech Platform for Buy-Now-Pay-Later and Identity Verification: Sumit integrated automated K-Y-C identity verification APIs using Java and OpenCV, greatly reducing manual review overhead.">
           <div>
             <span class="project-badge">Automated KYC</span>
             <h3 class="project-title">FinTech Platform – BNPL &amp; Identity Verification</h3>
@@ -1734,11 +2066,11 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Java</span><span class="tech-mini">REST APIs</span><span class="tech-mini">OpenCV</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('bnpl')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('bnpl')">Inspect Architecture →</button>
           </div>
         </div>
 
-        <div class="spotlight-card project-card reveal" data-category="fintech enterprise">
+        <div class="spotlight-card project-card reveal speakable" data-category="fintech enterprise" data-speech="Dhanaprerana Gold Loan CRM, User Access Management Service, and Real Estate Employee Management System: Sumit built full borrower and loan lifecycle tracking along with relational role-based access control.">
           <div>
             <span class="project-badge">Suite of 3 Systems</span>
             <h3 class="project-title">Dhanaprerana Gold Loan CRM, UAM &amp; EMS</h3>
@@ -1748,7 +2080,7 @@
             <div class="tech-mini-row">
               <span class="tech-mini">Java</span><span class="tech-mini">Spring Boot</span><span class="tech-mini">SQL</span><span class="tech-mini">RBAC</span>
             </div>
-            <button class="inspect-btn" onclick="openProjectModal('crm')">Inspect Architecture →</button>
+            <button class="inspect-btn" onclick="event.stopPropagation(); openProjectModal('crm')">Inspect Architecture →</button>
           </div>
         </div>
       </div>
@@ -1770,28 +2102,28 @@
               <div class="window-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
               <span>sumit@aws-pune-node:~</span>
             </div>
-            <span style="color:var(--emerald);">zsh • interactive</span>
+            <span style="color:var(--emerald);">zsh • voice-linked</span>
           </div>
           <div class="terminal-output" id="cliOutput">
             <div class="cli-line"><span style="color:var(--cyan);">Welcome to Sumit Vanarase's Interactive Portfolio Shell!</span></div>
-            <div class="cli-line">Type <span style="color:var(--emerald);">help</span> or tap a quick command below to inspect my profile.</div>
+            <div class="cli-line">Type <span style="color:var(--emerald);">help</span>, <span style="color:var(--emerald);">download</span>, or tap a command below.</div>
           </div>
           <div class="quick-cmds">
             <button class="cmd-chip" onclick="runCmd('whoami')">whoami</button>
             <button class="cmd-chip" onclick="runCmd('skills')">skills</button>
             <button class="cmd-chip" onclick="runCmd('metrics')">metrics</button>
             <button class="cmd-chip" onclick="runCmd('certs')">certs</button>
-            <button class="cmd-chip" onclick="runCmd('contact')">contact</button>
+            <button class="cmd-chip" onclick="runCmd('download')">download</button>
             <button class="cmd-chip" onclick="runCmd('clear')">clear</button>
           </div>
           <div class="cli-input-row">
             <span class="cli-prompt">sumit@dev:~$</span>
-            <input type="text" class="cli-input" id="cliInput" placeholder="Type command (help, skills, metrics)..." />
+            <input type="text" class="cli-input" id="cliInput" placeholder="Type command (help, skills, download)..." />
           </div>
         </div>
 
         <div class="edu-cert-stack reveal">
-          <div class="spotlight-card">
+          <div class="spotlight-card speakable" data-speech="Sumit completed his Bachelor of Engineering from KVNEER Institute of Technology in Nashik in 2020, graduating with First Class with Distinction and a 7.97 CGPA.">
             <span class="project-badge">Academic Foundation</span>
             <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:6px;">Bachelor of Engineering</h3>
             <p style="color:var(--cyan);font-weight:600;font-size:0.94rem;">KVNEER Institute of Technology, Nashik</p>
@@ -1804,10 +2136,10 @@
             <span class="project-badge">Verified Certifications</span>
             <h3 style="font-family:var(--font-display);font-size:1.12rem;">Technical Credentials</h3>
             <div class="cert-grid">
-              <div class="cert-badge"><span>COMPLETED</span>HackerRank Coding Challenge – Pro Level</div>
-              <div class="cert-badge"><span>ADVANCED</span>Java Advanced Level</div>
-              <div class="cert-badge"><span>DATABASE</span>SQL – Intermediate Level</div>
-              <div class="cert-badge"><span>CLOUD</span>AWS Cloud (EC2, Lambda, S3, RDS)</div>
+              <div class="cert-badge speakable" data-speech="Completed the HackerRank Coding Challenge at the Pro Level."><span>COMPLETED</span>HackerRank Coding Challenge – Pro Level</div>
+              <div class="cert-badge speakable" data-speech="Certified at the Java Advanced Level."><span>ADVANCED</span>Java Advanced Level</div>
+              <div class="cert-badge speakable" data-speech="Certified in SQL at the Intermediate Level."><span>DATABASE</span>SQL – Intermediate Level</div>
+              <div class="cert-badge speakable" data-speech="Certified in AWS Cloud covering EC2, Lambda, S3, and RDS."><span>CLOUD</span>AWS Cloud (EC2, Lambda, S3, RDS)</div>
             </div>
           </div>
         </div>
@@ -1830,23 +2162,23 @@
             Open to Senior Java Full Stack Developer, Microservices Architect, and FinTech Cloud Engineering roles.
           </p>
 
-          <div class="contact-item">
+          <div class="contact-item speakable" data-speech="You can email Sumit directly at sumit dot varnase at gmail dot com.">
             <div>
               <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">EMAIL</div>
               <div class="contact-val">sumit.varnase@gmail.com</div>
             </div>
-            <button class="copy-btn" onclick="copyText('sumit.varnase@gmail.com')">Copy</button>
+            <button class="copy-btn" onclick="event.stopPropagation(); copyText('sumit.varnase@gmail.com')">Copy</button>
           </div>
 
-          <div class="contact-item">
+          <div class="contact-item speakable" data-speech="You can reach Sumit by phone or WhatsApp at plus 91, 8888, 321, 146.">
             <div>
               <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">PHONE / WHATSAPP</div>
               <div class="contact-val">+91 8888321146</div>
             </div>
-            <button class="copy-btn" onclick="copyText('+91 8888321146')">Copy</button>
+            <button class="copy-btn" onclick="event.stopPropagation(); copyText('+91 8888321146')">Copy</button>
           </div>
 
-          <div class="contact-item" style="margin-bottom:0;">
+          <div class="contact-item speakable" style="margin-bottom:0;" data-speech="Sumit is currently based in Pune, Maharashtra, India.">
             <div>
               <div style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">BASE LOCATION</div>
               <div class="contact-val">Pune, Maharashtra, India</div>
@@ -1873,8 +2205,25 @@
   </section>
 
   <footer>
-    Built with Precision &amp; Distributed Systems Energy • © <span id="year"></span> Sumit Vanarase
+    <div>Built with Precision &amp; Distributed Systems Energy • © <span id="year"></span> Sumit Vanarase</div>
+    <button type="button" class="download-html-btn" id="downloadFooterBtn">⬇ Download index.html</button>
   </footer>
+
+  <!-- Floating AI Male Voice Dock -->
+  <aside class="voice-dock" id="voiceDock" aria-label="AI Voice Assistant">
+    <div class="voice-dock-top">
+      <div class="voice-title">
+        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+        <span id="voiceStatusLabel">AI VOICE • MALE</span>
+      </div>
+      <div class="voice-controls">
+        <button type="button" class="v-btn active" id="voiceToggleBtn">🔊 ON</button>
+        <button type="button" class="v-btn" id="voiceIntroBtn">▶ Intro</button>
+        <button type="button" class="v-btn" id="voiceStopBtn">⏹ Stop</button>
+      </div>
+    </div>
+    <div class="voice-caption" id="voiceCaption">Click any card, skill, project, or character to hear an explanation.</div>
+  </aside>
 
   <!-- Project Architecture Modal -->
   <div class="modal-backdrop" id="projectModal">
@@ -1888,40 +2237,6 @@
         <ul id="mPoints" class="exp-list"></ul>
       </div>
       <div class="tech-mini-row" id="mTech" style="margin-bottom:0;"></div>
-    </div>
-  </div>
-
-  <!-- Built-in Screenshot Auto-Cropper Modal -->
-  <div class="modal-backdrop" id="cropModal">
-    <div class="modal-card">
-      <button class="modal-close" id="closeCropModal" aria-label="Close cropper">✕</button>
-      <span class="project-badge">Built-In Portrait Studio</span>
-      <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:6px;">Auto-Crop Your Screenshot</h3>
-      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:14px;">
-        Pick your phone screenshot directly—click <strong>Auto-Crop Screenshot</strong> to remove the status bar &amp; app buttons cleanly.
-      </p>
-
-      <label class="btn btn-glass" style="width:100%;font-size:0.84rem;margin-bottom:10px;">
-        📁 Choose Screenshot / Photo
-        <input type="file" id="photoUpload" accept="image/*" hidden />
-      </label>
-
-      <div class="crop-preview-wrap">
-        <canvas id="cropCanvas" width="500" height="500"></canvas>
-        <button type="button" class="inspect-btn" id="autoCropBtn" style="max-width:280px;">🎯 Auto-Crop Phone Screenshot</button>
-      </div>
-
-      <div class="crop-controls">
-        <label>Zoom <input type="range" id="cropZoom" min="1" max="4" step="0.05" value="2.35" /></label>
-        <label>Horizontal <input type="range" id="cropX" min="0" max="100" step="0.5" value="50" /></label>
-        <label>Vertical <input type="range" id="cropY" min="0" max="100" step="0.5" value="44" /></label>
-      </div>
-
-      <div class="crop-actions">
-        <button type="button" class="btn btn-primary" id="applyCropBtn" style="padding:10px;font-size:0.84rem;">Apply to Portfolio ✓</button>
-        <button type="button" class="btn btn-glass" id="downloadCropBtn" style="padding:10px;font-size:0.84rem;">⬇ Download profile.jpg</button>
-      </div>
-      <button type="button" class="inspect-btn" id="copyBase64Btn" style="margin-top:10px;">📋 Copy Base64 Data URI (Embed Permanently)</button>
     </div>
   </div>
 
@@ -1963,7 +2278,7 @@
       }
       animateCursor();
 
-      document.querySelectorAll("a, button, .arch-node, .cmd-chip").forEach(el => {
+      document.querySelectorAll("a, button, .arch-node, .cmd-chip, .speakable").forEach(el => {
         el.addEventListener("mouseenter", () => ring.classList.add("active"));
         el.addEventListener("mouseleave", () => ring.classList.remove("active"));
       });
@@ -2066,13 +2381,181 @@
     }
     typeLoop();
 
-    // 5. Interactive Live API Simulator Button
-    document.getElementById("runApiBtn").addEventListener("click", () => {
-      document.getElementById("apiResponse").classList.toggle("visible");
+    // 5. AI MALE VOICE NARRATOR ENGINE (Clear & Easy to Listen)
+    let voiceEnabled = true;
+    let selectedMaleVoice = null;
+    let activeHighlightEl = null;
+
+    const avatarStage = document.getElementById("avatarStage");
+    const voiceDock = document.getElementById("voiceDock");
+    const charSpeakBtn = document.getElementById("charSpeakBtn");
+    const charSpeakLabel = document.getElementById("charSpeakLabel");
+    const voiceCaption = document.getElementById("voiceCaption");
+    const voiceStatusLabel = document.getElementById("voiceStatusLabel");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+
+    function pickBestMaleVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+
+      const femaleBlocklist = [
+        "female", "woman", "girl", "zira", "samantha", "heera", "neerja",
+        "veena", "lekha", "karen", "tessa", "fiona", "moira", "hazel",
+        "susan", "libby", "sonia", "aria", "jenny", "natasha", "victoria",
+        "catherine", "sara", "allison", "ava", "google us english"
+      ];
+      const malePriority = [
+        "microsoft prabhat",
+        "google uk english male",
+        "microsoft ravi",
+        "microsoft mark",
+        "microsoft david",
+        "microsoft ryan",
+        "microsoft guy",
+        "microsoft george",
+        "daniel",
+        "rishi",
+        "alex",
+        "aaron",
+        "arthur",
+        "oliver",
+        "male"
+      ];
+
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      for (const kw of malePriority) {
+        const match = enVoices.find(v => v.name.toLowerCase().includes(kw) && !v.name.toLowerCase().includes("female"));
+        if (match) return match;
+      }
+      const nonFemale = enVoices.find(v => !femaleBlocklist.some(f => v.name.toLowerCase().includes(f)));
+      return nonFemale || enVoices[0] || voices[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      selectedMaleVoice = pickBestMaleVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        selectedMaleVoice = pickBestMaleVoice();
+      };
+    }
+
+    function setSpeakingUI(isTalking, captionText) {
+      avatarStage.classList.toggle("is-speaking", isTalking);
+      voiceDock.classList.toggle("is-speaking-ui", isTalking);
+      charSpeakBtn.classList.toggle("is-speaking-ui", isTalking);
+      voiceStatusLabel.textContent = isTalking ? "SPEAKING • MALE AI" : "AI VOICE • MALE";
+      charSpeakLabel.textContent = isTalking ? "🔊 Explaining... (Tap to Stop)" : "🎙️ Tap Character or Any Card to Listen";
+      if (captionText) voiceCaption.textContent = captionText;
+      if (!isTalking && activeHighlightEl) {
+        activeHighlightEl.classList.remove("speaking-highlight");
+        activeHighlightEl = null;
+      }
+    }
+
+    function stopVoice() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setSpeakingUI(false);
+    }
+
+    function speakText(text, sourceEl = null) {
+      if (!text) return;
+      if (activeHighlightEl) activeHighlightEl.classList.remove("speaking-highlight");
+      if (sourceEl) {
+        activeHighlightEl = sourceEl;
+        sourceEl.classList.add("speaking-highlight");
+      }
+
+      if (!voiceEnabled) {
+        voiceCaption.textContent = text;
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        voiceCaption.textContent = text;
+        showToast("Voice narration is not supported in this browser.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      if (!selectedMaleVoice) selectedMaleVoice = pickBestMaleVoice();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (selectedMaleVoice) utter.voice = selectedMaleVoice;
+      utter.lang = selectedMaleVoice ? selectedMaleVoice.lang : "en-IN";
+      utter.rate = 0.96;  // Clear, unhurried pace
+      utter.pitch = 0.88; // Calm, clear male tone
+      utter.volume = 1.0;
+
+      utter.onstart = () => setSpeakingUI(true, text);
+      utter.onend = () => setSpeakingUI(false);
+      utter.onerror = () => setSpeakingUI(false);
+
+      setSpeakingUI(true, text);
+      window.speechSynthesis.speak(utter);
+    }
+
+    const introSpeech = "Hello! I am Sumit Vanarase's AI Developer Guide. Sumit is a Senior Java Full Stack Developer from Pune with over 5 years of enterprise experience in Java, Spring Boot, Microservices, Apache Kafka, Redis, AWS, and Angular. Click any metric, architecture layer, skill, experience card, or project on this page, and I will explain it clearly for you.";
+
+    avatarStage.addEventListener("click", () => {
+      if (avatarStage.classList.contains("is-speaking")) {
+        stopVoice();
+      } else {
+        speakText(introSpeech, avatarStage);
+      }
+    });
+    charSpeakBtn.addEventListener("click", () => {
+      if (avatarStage.classList.contains("is-speaking")) {
+        stopVoice();
+      } else {
+        speakText(introSpeech, avatarStage);
+      }
+    });
+    document.getElementById("voiceIntroBtn").addEventListener("click", () => speakText(introSpeech, avatarStage));
+    document.getElementById("voiceStopBtn").addEventListener("click", stopVoice);
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      voiceToggleBtn.classList.toggle("active", voiceEnabled);
+      voiceToggleBtn.textContent = voiceEnabled ? "🔊 ON" : "🔇 MUTED";
+      if (!voiceEnabled) stopVoice();
+      showToast(voiceEnabled ? "AI Male Voice enabled" : "AI Voice muted");
     });
 
-    // 6. 3D Tilt Effect on Avatar Stage (Desktop)
-    const avatarStage = document.getElementById("avatarStage");
+    // Attach click-to-explain across all speakable elements
+    document.querySelectorAll(".speakable").forEach(el => {
+      el.addEventListener("click", () => {
+        speakText(el.dataset.speech, el);
+      });
+    });
+
+    // 6. Real Photo Optional Toggle (Shows automatically if profile.jpg exists alongside index.html)
+    const profileImg = document.getElementById("profileImg");
+    const devCharWrap = document.getElementById("devCharWrap");
+    const avatarModeBtn = document.getElementById("avatarModeBtn");
+    let showingPhoto = false;
+
+    profileImg.addEventListener("load", () => {
+      if (profileImg.naturalWidth > 0) {
+        avatarModeBtn.style.display = "inline-block";
+      }
+    });
+    avatarModeBtn.addEventListener("click", () => {
+      showingPhoto = !showingPhoto;
+      profileImg.style.display = showingPhoto ? "block" : "none";
+      devCharWrap.style.display = showingPhoto ? "none" : "flex";
+      avatarModeBtn.textContent = showingPhoto ? "Switch to AI Character" : "Switch to Real Photo";
+    });
+
+    // 7. Interactive Live API Simulator Button
+    document.getElementById("runApiBtn").addEventListener("click", () => {
+      const resp = document.getElementById("apiResponse");
+      resp.classList.toggle("visible");
+      if (resp.classList.contains("visible")) {
+        speakText("Endpoint executed. HTTP 200 OK. Served from Redis cache in 11 milliseconds. Developer Sumit Vanarase, Production Ready.");
+      }
+    });
+
+    // 8. 3D Tilt Effect on Avatar Stage (Desktop)
     if (isFinePointer) {
       avatarStage.addEventListener("mousemove", (e) => {
         const rect = avatarStage.getBoundingClientRect();
@@ -2085,120 +2568,7 @@
       });
     }
 
-    // 6B. Built-in Phone Screenshot Auto-Cropper & Saver
-    const profileImg = document.getElementById("profileImg");
-    const savedPhoto = localStorage.getItem("sumit_profile_photo");
-    if (savedPhoto) {
-      profileImg.src = savedPhoto;
-      profileImg.style.display = "block";
-      document.getElementById("photoFallback").style.display = "none";
-    }
-
-    const cropModal = document.getElementById("cropModal");
-    const cropCanvas = document.getElementById("cropCanvas");
-    const cropCtx = cropCanvas.getContext("2d");
-    const cropZoom = document.getElementById("cropZoom");
-    const cropX = document.getElementById("cropX");
-    const cropY = document.getElementById("cropY");
-    let loadedImage = null;
-
-    document.getElementById("openCropModalBtn").addEventListener("click", () => {
-      cropModal.classList.add("open");
-    });
-    document.getElementById("closeCropModal").addEventListener("click", () => {
-      cropModal.classList.remove("open");
-    });
-    cropModal.addEventListener("click", (e) => {
-      if (e.target.id === "cropModal") cropModal.classList.remove("open");
-    });
-
-    function renderCropCanvas() {
-      cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
-      if (!loadedImage) {
-        cropCtx.fillStyle = "#0b1121";
-        cropCtx.fillRect(0, 0, 500, 500);
-        cropCtx.fillStyle = "#94a3b8";
-        cropCtx.font = "18px JetBrains Mono, monospace";
-        cropCtx.textAlign = "center";
-        cropCtx.fillText("Select screenshot above", 250, 255);
-        return;
-      }
-      const zoom = parseFloat(cropZoom.value);
-      const xPct = parseFloat(cropX.value) / 100;
-      const yPct = parseFloat(cropY.value) / 100;
-
-      const minDim = Math.min(loadedImage.width, loadedImage.height);
-      const srcSize = minDim / zoom;
-      const centerX = loadedImage.width * xPct;
-      const centerY = loadedImage.height * yPct;
-      const sx = Math.max(0, Math.min(loadedImage.width - srcSize, centerX - srcSize / 2));
-      const sy = Math.max(0, Math.min(loadedImage.height - srcSize, centerY - srcSize / 2));
-
-      cropCtx.drawImage(loadedImage, sx, sy, srcSize, srcSize, 0, 0, 500, 500);
-    }
-    renderCropCanvas();
-
-    document.getElementById("photoUpload").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImage = img;
-          // Auto-detect tall phone screenshot vs already-cropped portrait
-          if (img.height / img.width > 1.7) {
-            cropZoom.value = 2.35;
-            cropX.value = 50;
-            cropY.value = 44;
-          } else {
-            cropZoom.value = 1;
-            cropX.value = 50;
-            cropY.value = 40;
-          }
-          renderCropCanvas();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    [cropZoom, cropX, cropY].forEach(inp => inp.addEventListener("input", renderCropCanvas));
-    document.getElementById("autoCropBtn").addEventListener("click", () => {
-      cropZoom.value = 2.35;
-      cropX.value = 50;
-      cropY.value = 44;
-      renderCropCanvas();
-    });
-
-    document.getElementById("applyCropBtn").addEventListener("click", () => {
-      if (!loadedImage) return showToast("Please choose an image first!");
-      const dataUrl = cropCanvas.toDataURL("image/jpeg", 0.92);
-      profileImg.src = dataUrl;
-      profileImg.style.display = "block";
-      document.getElementById("photoFallback").style.display = "none";
-      try { localStorage.setItem("sumit_profile_photo", dataUrl); } catch {}
-      cropModal.classList.remove("open");
-      showToast("Portrait updated & saved!");
-    });
-
-    document.getElementById("downloadCropBtn").addEventListener("click", () => {
-      if (!loadedImage) return showToast("Please choose an image first!");
-      const a = document.createElement("a");
-      a.href = cropCanvas.toDataURL("image/jpeg", 0.92);
-      a.download = "profile.jpg";
-      a.click();
-      showToast("Downloaded profile.jpg — place next to index.html!");
-    });
-
-    document.getElementById("copyBase64Btn").addEventListener("click", () => {
-      if (!loadedImage) return showToast("Please choose an image first!");
-      const dataUrl = cropCanvas.toDataURL("image/jpeg", 0.88);
-      navigator.clipboard.writeText(dataUrl);
-      showToast("Base64 copied! Paste into <img id='profileImg' src='...'>");
-    });
-
-    // 7. Spotlight Mouse Illumination on Cards
+    // 9. Spotlight Mouse Illumination on Cards
     if (isFinePointer) {
       document.querySelectorAll(".spotlight-card").forEach(card => {
         card.addEventListener("mousemove", (e) => {
@@ -2209,7 +2579,7 @@
       });
     }
 
-    // 8. Interactive Architecture Pipeline
+    // 10. Interactive Architecture Pipeline & Skill Chips
     const archNodes = document.querySelectorAll(".arch-node");
     const skillChips = document.querySelectorAll(".skill-chip");
     function highlightTier(tier) {
@@ -2217,11 +2587,20 @@
       skillChips.forEach(c => c.classList.toggle("highlighted", c.dataset.tier === tier));
     }
     archNodes.forEach(node => {
-      node.addEventListener("click", () => highlightTier(node.dataset.tier));
+      node.addEventListener("click", () => {
+        highlightTier(node.dataset.tier);
+        speakText(node.dataset.speech, node);
+      });
+    });
+    skillChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        highlightTier(chip.dataset.tier);
+        speakText(chip.dataset.speech, chip);
+      });
     });
     highlightTier("frontend");
 
-    // 9. Scroll Reveal + Animated Counter + Timeline Beam
+    // 11. Scroll Reveal + Animated Counter + Timeline Beam
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -2274,7 +2653,7 @@
       });
     });
 
-    // 10. Project Filter & Architecture Modal
+    // 12. Project Filter & Architecture Modal
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
@@ -2284,6 +2663,7 @@
           const cats = card.dataset.category;
           card.style.display = (filter === "all" || cats.includes(filter)) ? "flex" : "none";
         });
+        speakText("Showing " + btn.textContent + " projects.");
       });
     });
 
@@ -2297,7 +2677,8 @@
           "Developed responsive Angular and Ext JS modules integrated with transaction-critical Oracle DB.",
           "Automated multi-environment CI/CD releases using AWS infrastructure and Jenkins."
         ],
-        tech: ["Java", "Spring Boot", "Oracle", "Angular", "Ext JS", "AWS", "Jenkins"]
+        tech: ["Java", "Spring Boot", "Oracle", "Angular", "Ext JS", "AWS", "Jenkins"],
+        speech: "ASBA IPO Application System. Built for Winsoft Technologies using Java, Spring Boot, Oracle, Angular, Ext JS, AWS, and Jenkins to power high-integrity enterprise banking IPO workflows."
       },
       pricing: {
         badge: "Monolith to Microservices • 100k+ Daily Txns",
@@ -2308,7 +2689,8 @@
           "Implemented asynchronous distributed event pipelines using Apache Kafka.",
           "Containerized workloads with Docker for horizontal auto-scaling."
         ],
-        tech: ["Java", "Spring Boot", "Microservices", "Apache Kafka", "Docker", "SQL"]
+        tech: ["Java", "Spring Boot", "Microservices", "Apache Kafka", "Docker", "SQL"],
+        speech: "Global Pricing Management System. Sumit modernized legacy monolith services into Spring Boot microservices with Apache Kafka, Docker, and optimized SQL caching, supporting over 100 thousand daily transactions."
       },
       retail: {
         badge: "Low-Latency Sync",
@@ -2318,7 +2700,8 @@
           "Reduced PostgreSQL read pressure and accelerated inventory sync via Redis caching.",
           "Built reactive Angular portal views for real-time partner stock visibility."
         ],
-        tech: ["Java", "Angular", "PostgreSQL", "Redis"]
+        tech: ["Java", "Angular", "PostgreSQL", "Redis"],
+        speech: "Retail Partner Portal for Inventory Automation. Built with Java, Angular, PostgreSQL, and Redis caching for fast, real-time inventory synchronization."
       },
       health: {
         badge: "Clinical Workflows & Security",
@@ -2328,7 +2711,8 @@
           "Hardened service endpoints using Spring Security and JWT authentication.",
           "Tuned Hibernate/JPA fetching strategies and integrated Redis for fast clinical lookups."
         ],
-        tech: ["Spring Boot", "Angular", "JWT", "Hibernate", "Redis"]
+        tech: ["Spring Boot", "Angular", "JWT", "Hibernate", "Redis"],
+        speech: "Healthcare Patient Management System. Engineered with Spring Boot, Angular, hardened J-W-T authentication, tuned Hibernate data access, and Redis."
       },
       bnpl: {
         badge: "FinTech Automation",
@@ -2338,7 +2722,8 @@
           "Built Java REST APIs integrating OpenCV-based document and identity verification.",
           "Significantly reduced manual KYC review overhead and accelerated user onboarding."
         ],
-        tech: ["Java", "REST APIs", "OpenCV", "FinTech KYC"]
+        tech: ["Java", "REST APIs", "OpenCV", "FinTech KYC"],
+        speech: "FinTech Buy-Now-Pay-Later Platform. Integrated automated K-Y-C identity verification REST APIs using Java and OpenCV, cutting down manual review overhead."
       },
       crm: {
         badge: "Enterprise Suite",
@@ -2349,7 +2734,8 @@
           "User Access Management (UAM) Service: Relational role and permission orchestration.",
           "Employee Management System tailored for real estate operations."
         ],
-        tech: ["Java", "Spring Boot", "Relational SQL", "RBAC"]
+        tech: ["Java", "Spring Boot", "Relational SQL", "RBAC"],
+        speech: "Enterprise Business Suite including Dhanaprerana Gold Loan CRM for borrower and loan lifecycle tracking, a relational User Access Management service, and an Employee Management System for real estate operations."
       }
     };
 
@@ -2361,6 +2747,7 @@
       document.getElementById("mPoints").innerHTML = d.points.map(p => `<li>${p}</li>`).join("");
       document.getElementById("mTech").innerHTML = d.tech.map(t => `<span class="tech-mini">${t}</span>`).join("");
       document.getElementById("projectModal").classList.add("open");
+      speakText(d.speech);
     }
     document.getElementById("closeModal").addEventListener("click", () => {
       document.getElementById("projectModal").classList.remove("open");
@@ -2369,11 +2756,11 @@
       if (e.target.id === "projectModal") e.target.classList.remove("open");
     });
 
-    // 11. Interactive CLI Terminal
+    // 13. Interactive CLI Terminal
     const cliOutput = document.getElementById("cliOutput");
     const cliInput = document.getElementById("cliInput");
     const cliMap = {
-      help: "Available commands: <span style='color:var(--cyan)'>whoami, skills, metrics, experience, certs, contact, clear</span>",
+      help: "Available commands: <span style='color:var(--cyan)'>whoami, skills, metrics, experience, certs, contact, download, clear</span>",
       whoami: "Sumit Vanarase — Senior Java Full Stack Developer (Pune, India) | 5+ Years Experience in Banking & FinTech.",
       skills: "Java, Spring Boot, Microservices, REST APIs, Hibernate/JPA, Oracle, PostgreSQL, MySQL, Redis, Kafka, AWS (EC2/Lambda/S3/RDS), Docker, OAuth2/JWT, Angular.",
       metrics: "Impact: +30% App Performance | -40% SQL Query Latency | 100,000+ Daily High-Availability Transactions.",
@@ -2389,10 +2776,16 @@
         cliOutput.innerHTML = "";
         return;
       }
+      if (cmd === "download") {
+        cliOutput.innerHTML += `<div class="cli-line"><span class="cli-prompt">sumit@dev:~$</span> download</div><div class="cli-line" style="color:var(--emerald);">Exporting clean index.html...</div>`;
+        downloadIndexHtml();
+        return;
+      }
       const echo = `<div class="cli-line"><span class="cli-prompt">sumit@dev:~$</span> ${cmd}</div>`;
       const res = cliMap[cmd] || `<span style="color:var(--amber);">Command not found: '${cmd}'. Type 'help' for options.</span>`;
       cliOutput.innerHTML += echo + `<div class="cli-line" style="color:var(--text-muted);">${res}</div>`;
       cliOutput.scrollTop = cliOutput.scrollHeight;
+      speakText(res.replace(/<[^>]+>/g, ""));
     }
     cliInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -2401,7 +2794,40 @@
       }
     });
 
-    // 12. Toast & Form Handling
+    // 14. Clean 1-Click Download index.html Exporter
+    function downloadIndexHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      // Reset runtime dynamic states so downloaded file starts fresh
+      const pre = clone.querySelector("#preloader");
+      if (pre) pre.classList.remove("hidden");
+      const bar = clone.querySelector("#bootBar");
+      if (bar) bar.style.width = "0%";
+      clone.querySelectorAll(".boot-line").forEach(l => l.classList.remove("show"));
+      clone.querySelectorAll(".reveal").forEach(r => r.classList.remove("visible"));
+      clone.querySelectorAll(".speaking-highlight").forEach(s => s.classList.remove("speaking-highlight"));
+      const stage = clone.querySelector("#avatarStage");
+      if (stage) stage.classList.remove("is-speaking");
+      const dock = clone.querySelector("#voiceDock");
+      if (dock) dock.classList.remove("is-speaking-ui");
+
+      const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html!");
+      speakText("Your index.html portfolio file has been downloaded.");
+    }
+
+    document.getElementById("downloadTopBtn").addEventListener("click", downloadIndexHtml);
+    document.getElementById("downloadFooterBtn").addEventListener("click", downloadIndexHtml);
+
+    // 15. Toast & Form Handling
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -2411,10 +2837,12 @@
     function copyText(txt) {
       navigator.clipboard.writeText(txt);
       showToast("Copied: " + txt);
+      speakText("Copied to clipboard.");
     }
     document.getElementById("contactForm").addEventListener("submit", (e) => {
       e.preventDefault();
       showToast("Message queued! Reach me directly at sumit.varnase@gmail.com");
+      speakText("Thank you! Your message has been queued. You can also reach Sumit directly at sumit dot varnase at gmail dot com.");
       e.target.reset();
     });
   </script>
